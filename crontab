@@ -1,0 +1,12 @@
+# /etc/cron.d file -- note the user column (www-data), which a personal
+# `crontab -e` file would NOT have. Requires a trailing blank line.
+#
+# flock -n prevents a second run stacking up if a command is still running
+# when the next minute ticks over -- it skips that minute rather than
+# queueing on top of the still-running one.
+
+SHELL=/bin/bash
+
+* * * * * www-data /usr/local/bin/cron-wrapper.sh flock -n /tmp/analyser.lock php bin/console analyser >> /var/log/cron/analyser.log 2>&1
+* * * * * www-data /usr/local/bin/cron-wrapper.sh flock -n /tmp/collector.lock php bin/console collector >> /var/log/cron/collector.log 2>&1
+

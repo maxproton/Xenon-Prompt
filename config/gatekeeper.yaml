@@ -1,0 +1,11 @@
+method: "POST"
+url: "http://localhost:1234/api/v1/chat"
+headers: "Authorization=\"Bearer $LM_API_TOKEN\";"
+body: "{
+    \"model\": \"mistral-small-3.2-24b-instruct-2506-mlx\",
+    \"system_prompt\": \"$$SYSTEM\",
+    \"input\": \"$$PROMPT\"
+}"
+content_type: "json"
+connect_timeout_seconds: "120"
+user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"

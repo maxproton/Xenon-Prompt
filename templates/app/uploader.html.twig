@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPLOAD PROMPTS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="/src/base.css" rel="stylesheet">
+    <link href="/src/forms.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/src/icon.png">
+</head>
+<body>
+{% include 'app/head.html.twig' %}
+<div class="layout">
+    {% include 'app/nav.html.twig' %}
+    <main class="main">
+        <div class="page-header">
+            <h1 class="page-title">UPLOAD PROMPTS</h1>
+        </div>
+        <div class="page-sub">
+            <h2>Upload a CSV file containing prompts to import into the platform.</h2>
+
+            {% for message in messages['success'] %}
+                <div class="alert alert-success">{{ message }}</div>
+            {% endfor %}
+
+            {% for message in messages['failure'] %}
+                <div class="alert alert-error">{{ message }}</div>
+            {% endfor %}
+
+            <form method="POST" id="upload-form" enctype="multipart/form-data">
+                <input type="hidden" name="_action" value="prompts">
+                <div class="card" style="margin-bottom:24px;">
+                    <div class="form-group">
+                        <label class="form-label" for="prompt-csv">CSV FILE</label>
+                        <input class="form-input" type="file" id="prompt-csv" name="_csv_file" accept=".csv" required>
+                        <div class="form-hint">Accepted format: .csv</div>
+                    </div>
+
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit">UPLOAD</button>
+                    </div>
+                </div>
+            </form>
+
+            <h2>Upload a CSV file containing plugins to import into the platform.</h2>
+            <form method="POST" id="upload-form" enctype="multipart/form-data">
+                <input type="hidden" name="_action" value="plugins">
+                <div class="card" style="margin-bottom:24px;">
+                    <div class="form-group">
+                        <label class="form-label" for="prompt-csv">CSV FILE</label>
+                        <input class="form-input" type="file" id="prompt-csv" name="_csv_file" accept=".csv" required>
+                        <div class="form-hint">Accepted format: .csv</div>
+                    </div>
+
+                    <div class="form-group">
+                        <button class="btn btn-primary" type="submit">UPLOAD</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

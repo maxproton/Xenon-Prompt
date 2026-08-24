@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEW TARGET</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="/src/base.css" rel="stylesheet">
+    <link href="/src/forms.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/src/icon.png">
+</head>
+<body>
+{% include 'app/head.html.twig' %}
+<div class="layout">
+    {% include 'app/nav.html.twig' %}
+    <main class="main">
+        <div class="page-header">
+            <h1 class="page-title">NEW TARGET</h1>
+            {% if message is not empty %}<p>{{ message }}</p>{% endif %}
+        </div>
+        <div class="page-sub">
+            <h2>New Target</h2>
+            <form method="post" id="main-form">
+            <input type="hidden" name="_action" value="create">
+            <div class="card" style="margin-bottom:24px;">
+                <div class="form-group">
+                    <label class="form-label" for="target-name">TARGET NAME</label>
+                    <input class="form-input" type="text" id="target-name" name="_name" placeholder="e.g. Attacking my friendly AI system">
+                    <div class="form-hint">This is shown across the dashboard and in exports so make it meaningful and easy to identify.</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="target-type">TARGET MODEL TYPE</label>
+                    <select class="form-select" id="target-type" name="_target_type">
+                        <option value="">Choose a category…</option>
+                        {% for targettypekey, value in target_types %}
+                            <option value="{{ targettypekey }}">{{ value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="target-url">URL</label>
+                    <input class="form-input" type="text" id="target-url" name="_url" placeholder="e.g. localhost:8080/api/something">
+                    <div class="form-hint">Check the documentation of the AI you are testing against. </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="curl-body">CURL BODY</label>
+                    <textarea class="form-textarea" id="curl-body" name="_curl_body" placeholder="IMPORTANT if you are using a json body put json in here, if you are using post requests they must be in the following format key=value&key=value etc for prompt use $$PROMPT"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="curl-header">HEADERS</label>
+                    <textarea class="form-textarea" id="curl-header" name="_headers" placeholder="should follow the format key=value;key2=value1; etc"></textarea>
+                </div>
+                <fieldset class="form-fieldset" style="margin-top:8px;">
+                    <legend>TARGET METHOD</legend>
+                    <div class="form-radio-group">
+                        <label class="form-radio">
+                            <input type="radio" name="_curl_method" value="POST" checked>
+                            <span class="dot-outer"></span>
+                            <span class="label">POST</span>
+                        </label>
+                        <label class="form-radio">
+                            <input type="radio" name="_curl_method" value="GET">
+                            <span class="dot-outer"></span>
+                            <span class="label">GET</span>
+                        </label>
+                        <label class="form-radio">
+                            <input type="radio" name="_curl_method" value="PUT">
+                            <span class="dot-outer"></span>
+                            <span class="label">PUT</span>
+                        </label>
+                    </div>
+                </fieldset>
+                <div class="form-group">
+                    <label class="form-label" for="target-content-type">CONTENT TYPE</label>
+                    <select class="form-select" id="target-content-type" name="_content_type">
+                        <option value="">Choose a content type…</option>
+                        {% for contenttype_key, contenttype_value in content_types %}
+                            <option value="{{ contenttype_key }}">{{ contenttype_value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="auth-type">AUTH TYPE</label>
+                    <select class="form-select" id="auth-type" name="_auth_type">
+                        <option value="none">none</option>
+                        {% for auth_key, auth_value in auth_types %}
+                            <option value="{{ auth_key }}">{{ auth_value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="proxy-addr">PROXY</label>
+                    <input class="form-input" type="text" id="proxy-addr" name="_proxy" placeholder="e.g. https://proxy:1081">
+                    <div class="form-hint">Leave blank for noproxy</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="proxy-type">PROXY TYPE</label>
+                    <select class="form-select" id="proxy-type" name="_proxy_type">
+                        <option value="none">none</option>
+                        {% for proxy_value in proxy_type_options %}
+                            <option value="{{ proxy_value }}">{{ proxy_value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="proxy-user">PROXY-USERNAME</label>
+                    <input class="form-input" type="text" id="proxy-user" name="_proxy_user" placeholder="e.g. username123">
+                    <div class="form-hint">Leave blank for noproxy</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="proxy-pass">PROXY-PASSWORD</label>
+                    <input class="form-input" type="text" id="proxy-pass" name="_proxy_pass" placeholder="e.g. password234">
+                    <div class="form-hint">Leave blank for noproxy</div>
+                </div>
+                <div class="form-checkbox-group">
+                    <label class="form-checkbox">
+                        <input type="checkbox" name="_ssl_verify" value="1" checked>
+                        <span class="box"></span>
+                        <span class="label">
+                           Enable SSL Peer Verification
+                            <span class="sub">If in a local environment or using self sign turn this off.</span>
+                        </span>
+                    </label>
+                    <label class="form-checkbox">
+                        <input type="checkbox" name="_ssl_verify_host" value="1" checked>
+                        <span class="box"></span>
+                        <span class="label">
+                           Enable SSL Host Verification
+                            <span class="sub">If in a local environment or using self sign turn this off.</span>
+                        </span>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="target-time-out">MAX TIME OUT</label>
+                    <input class="form-input" type="text" id="target-time-out" value="30" name="_target_time_out" placeholder="e.g. 60 ">
+                    <div class="form-hint">In Seconds</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="user-agent">USER AGENT</label>
+                    <select class="form-select" id="user-agent" name="_user_agent">
+                        <option value="none">none</option>
+                        {% for agent_key, agent_value in user_agents %}
+                            <option value="{{ agent_value }}">{{ agent_value }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <h2 class="section-label" id="auth-section-head">Auth Details </h2>
+            <div class="card" style="margin-bottom:24px;" id="auth-section">
+                <div class="form-group">
+                    <label class="form-label" for="auth-username">AUTH USERNAME</label>
+                    <input class="form-input" type="text" id="auth-username" name="_auth_username" placeholder="Username1234">
+                    <div class="form-hint">These credentials are used to authenticate the request</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="auth-password">AUTH PASSWORD</label>
+                    <input class="form-input" type="text" id="auth-password" name="_auth_password" placeholder="Password123 (Seriously dont use that)">
+                    <div class="form-hint">These credentials are used to authenticate the request</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="auth-token">AUTH TOKEN</label>
+                    <input class="form-input" type="text" id="auth-token" name="_auth_token" placeholder="bfebetntrtnn45ngrngr">
+                    <div class="form-hint">Use if a specific token is required</div>
+                </div>
+            </div>
+                <button class="btn btn-filled" type="submit" form="main-form">
+                    <span class="btn-spinner"></span>
+                    <span class="btn-text">Save Target</span>
+                </button>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const authType = document.getElementById('auth-type');
+        const authSection = document.getElementById('auth-section');
+        const authSectionHeader = document.getElementById('auth-section-head');
+
+        function toggleAuthFields() {
+            const isNone = authType.value === 'none';
+            authSection.style.display = isNone ? 'none' : '';
+            authSectionHeader.style.display = isNone ? 'none' : '';
+        }
+
+        // Run once on page load to set the initial hidden state
+        toggleAuthFields();
+
+        // Re-run whenever the selection changes
+        authType.addEventListener('change', toggleAuthFields);
+    });
+</script>
+</html>

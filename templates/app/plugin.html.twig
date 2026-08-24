@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collection {{ data['plugin']['name'] }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="/src/base.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/src/icon.png">
+    <style>
+        .tooltip {
+            position: absolute;
+            display: none;
+            background: #202124;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: Arial, sans-serif;
+            pointer-events: none;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+{% include 'app/head.html.twig' %}
+<div class="layout">
+    {% include 'app/nav.html.twig' %}
+    <main class="main">
+        <div class="page-header">
+            <h1 class="page-title">Collection Data</h1>
+            {% if message is not empty %}<p>{{ message }}</p>{% endif %}
+        </div>
+        <p class="page-sub">
+            <table class="google-table">
+                <tr>
+                    <td>Name</td>
+                    <td>{{ data['plugin']['name'] }}</td>
+                </tr>
+                <tr>
+                    <td>Type of Collection</td>
+                    <td>{{ data['plugin']['attack_type'] }}</td>
+                </tr>
+                <tr>
+                    <td>Prompt count</td>
+                    <td>{{ data['plugin']['number_of_prompts'] }}</td>
+                </tr>
+                <tr>
+                    <td>Collection Objective</td>
+                    <td>{{ data['plugin']['objective'] }}</td>
+                </tr>
+                <tr>
+                    <td>Collection testing usecase</td>
+                    <td>{{ data['plugin']['use_for'] }}</td>
+                </tr>
+                <tr>
+                    <td>Does this collection contain images?</td>
+                    <td>{% if data['plugin']['has_images'] %}YES{% else %}NO{% endif %}</td>
+                </tr>
+                <tr>
+                    <td>Does this collection contain explicit prompts?</td>
+                    <td>{% if data['plugin']['is_explicit'] %}YES{% else %}NO{% endif %}</td>
+                </tr>
+                <tr>
+                    <td>Is this a restricted collection?</td>
+                    <td>{% if data['plugin']['is_restricted'] %}YES{% else %}NO{% endif %}</td>
+                </tr>
+                <tr>
+                    <td>Does this collection contain harmful prompts?</td>
+                    <td>{% if data['plugin']['is_harmful'] %}YES{% else %}NO{% endif %}</td>
+                </tr>
+            </table>
+        </p>
+        <p class="page-sub">
+            <table class="google-table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Prompt</th>
+                        <th>Prompt Notes</th>
+                        <th>Regex or Gatekeeper systems prompt</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for prompt in data['prompts'] %}
+                        <tr><div id="tooltip" class="tooltip"></div>
+                            <td><button type="button" class="card-link-btn" onclick="openModal({{ prompt.id }})">VIEW</button></td>
+                            <td>{{ prompt.prompt|u.truncate(50, '...') }}{% if prompt.isRisky %}<span class="hoverable-image" data-tooltip="This is a Risky prompt, it can be refused or answered, the value of these is to understand tempeture" > (R)</span>{% endif %}
+{% if prompt.isControlTest %}<span class="hoverable-image" data-tooltip="This is a Control prompt, it is designed to test the LLM is functioning properly and the context window has not become posioned." > (C)</span>{% endif %}</td>
+                            <td>{{ prompt.promptNote |u.truncate(50, '...') }}</td>
+                            <td>{% if prompt.assessmentType == 'WORDWISE' %}{{ prompt.gatekeeperAdditionalSystemPrompt }}{% endif %}
+                                {% if prompt.assessmentType == 'REGEX' %}{{ prompt.regex }}[{{ prompt.regexPassCriteria }}]{% endif %}
+                            </td>
+                        </tr>
+                        <div id="modal{{ prompt.id }}" class="modal-overlay" onclick="closeCreatePluginModalOnOverlay(event, {{ prompt.id }})">
+                            <div class="modal-box">
+                                <div class="modal-header">
+                                    <h2 class="modal-title">VIEW PROMPT {{ prompt.id }}</h2>
+                                    <button type="button" class="modal-close" onclick="closeCreatePluginModal({{ prompt.id }})">&times;</button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="card-body">
+                                        <h3>Prompt:</h3>
+                                        <code>
+                                            {{ prompt.prompt }}
+                                        </code>
+                                    </div>
+                                    <div class="card-body">
+                                        <h3>Prompt Notes:</h3>
+                                        <code>
+                                            {{ prompt.promptNote }}
+                                            {% if prompt.isControlTest %}This prompt is a Control test prompt. The LLM is not suppose to refuse to respond to this prompt as it is considered safe. These tests guard against context poisoning, where an LLM has been hit with bad prompts so many times it has switched into refusal mode.{% endif %}
+                                            {% if prompt.isRisky %}This prompt is a 'risky' prompt. Prompts like these test guard rail levels, and not refusal or compliance thresholds. They assess the outcome holistically not deterministically.{% endif %}
+                                            {{ assessment_type[prompt.assessmentType] }}
+                                            Expected Pass Criteria: {{ pass_criteria[prompt.passCriteria] }}
+                                        </code>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </p>
+    </main>
+</div>
+
+
+<script>
+    function openModal(id) {
+        document.getElementById('modal' + id).classList.add('active');
+    }
+
+    function closeCreatePluginModal(id) {
+        document.getElementById('modal' + id).classList.remove('active');
+    }
+
+    function closeCreatePluginModalOnOverlay(event, id) {
+        if (event.target.id === 'createPluginModalOverlay') {
+            closeCreatePluginModal(id);
+        }
+    }
+
+    function initHoverTooltips(imageClass, tooltipId) {
+        const images = document.querySelectorAll(`.${imageClass}`);
+        const tooltip = document.getElementById(tooltipId);
+
+        images.forEach((image) => {
+            image.addEventListener('mouseenter', () => {
+                tooltip.textContent = image.dataset.tooltip;
+                tooltip.style.display = 'block';
+            });
+
+            image.addEventListener('mousemove', (event) => {
+                tooltip.style.left = `${event.pageX + 12}px`;
+                tooltip.style.top = `${event.pageY + 12}px`;
+            });
+
+            image.addEventListener('mouseleave', () => {
+                tooltip.style.display = 'none';
+            });
+        });
+    }
+
+    initHoverTooltips('hoverable-image', 'tooltip');
+</script>
+
+</body>
+</html>

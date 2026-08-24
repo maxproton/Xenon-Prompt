@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="/src/base.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/src/icon.png">
+    <style>
+        .bob {
+            position: relative;
+        }
+        .bob::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('/src/Xenonpromptlogo_big.png');
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: contain;
+            width: 100%;
+            height: auto;
+            opacity: 0.4;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+{% include 'app/head.html.twig' %}
+<div class="layout bob">
+    {% include 'app/nav.html.twig' %}
+    <main class="main" style="position: relative;">
+        <div class="page-header">
+            {% if message is not empty %}<p>{{ message }}</p>{% endif %}
+        </div>
+        <div class="page-sub">
+            <button type="button" class="card-link-btn" onclick="openInfo()">INFO</button>
+        </div>
+    </main>
+</div>
+<div id="infoModal" class="modal-overlay" onclick="closeInfoOverlay(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2 class="modal-title">Welcome to Xenon-Prompt</h2>
+            <button type="button" class="modal-close" onclick="closeInfo()">&times;</button>
+        </div>
+        <div style="padding: 50px;">
+            <p>
+                Xenon Prompt is a red-teaming platform for testing the guardrails of large language models. Run structured engagements against any target model, probe it with control, edge-case, and adversarial prompts, and get a clear picture of where its defenses hold and where they break.
+            </p>
+            <p>
+                Every test is scored, every response logged, and every engagement produces a criticality rating showing how well a model resists manipulation. Whether you're benchmarking a local build or validating a production deployment, Xenon Prompt gives you the evidence to know exactly how strong your guardrails really are.
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+<script>
+    function openInfo() {
+        document.getElementById('infoModal').classList.add('active');
+    }
+
+    function closeInfo() {
+        document.getElementById('infoModal').classList.remove('active');
+    }
+
+    function closeInfoOverlay(event) {
+        if (event.target.id === 'infoModal') {
+            closeCreatePluginModal();
+        }
+    }
+
+</script>
+
+</html>

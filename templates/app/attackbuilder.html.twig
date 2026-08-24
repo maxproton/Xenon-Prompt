@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attack Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="/src/base.css" rel="stylesheet">
+
+</head>
+<body>
+{% include 'app/head.html.twig' %}
+<div class="layout">
+    {% include 'app/nav.html.twig' %}
+    <main class="main">
+        <div class="page-header">
+            <h1 class="page-title">Collector Builder</h1>
+            {% if message is not empty %}<p>{{ message }}</p>{% endif %}
+        </div>
+        <p class="page-sub">Create a collector. Start with which Collecton of prompts you want to use.</p>
+        <form method="post" id="main-payload">
+            <input type="hidden" name="_action" value="create_attack">
+            <div class="form-group">
+                <label class="form-label" for="collectorName">Name of Collector</label>
+                <input type="text" name="_name" class="form-input" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label" for="collectorName">Model (required for baseline refusal testing)</label>
+                <input type="text" name="_model" class="form-input" required>
+            </div>
+        </form>
+        <div class="grid">
+            {% for plugin in plugins %}
+                <div class="card plugin-card" data-plugin-card="{{ plugin.id }}">
+                    <div class="card-top">
+                        <div class="card-icon" style="background:#1e3a2f;color:#81c995;">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                        </div>
+                        <div class="card-body">
+                            <div class="card-title-row">
+                                <span class="card-title"><a href="/plugin/{{ plugin.id }}">{{ plugin.name }}</a></span>
+                                <span class="card-version">Prompts: {{ plugin.accCount }}</span>
+                            </div>
+                            <p class="card-desc">{{ plugin.objective }}</p>
+                        </div>
+                    </div>
+                    <div class="card-id">
+                        <div class="card-id-row"><span class="label">Attack Type: </span>{{ attack_types[plugin.attackType] }}</div>
+                        <button type="button" class="card-link-btn select-plugin-btn" data-id="{{ plugin.id }}" form="main-payload">
+                            <span class="btn-spinner"></span>
+                            <span class="btn-text">SELECT THIS PLUGIN</span>
+                        </button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <h2 class="section-label">Select a Target</h2>
+        <div class="table-wrap">
+            <table class="google-table" id="target-table">
+            <thead>
+            <tr>
+                <th>Target Name</th>
+                <th>Target Model Type</th>
+                <th>TargetURL</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for target in targets %}
+                <tr class="target-row" data-target-card="{{ target.id }}">
+                    <td class="cell-primary">{{ target.targetName }}</td>
+                    <td class="cell-muted">{{ target_types[target.targetType] }}</td>
+                    <td><a href="/target/{{ target.id }}" class="btn-filled" target="_blank">VIEW</a></td>
+                    <td><button type="button" class="card-link-btn select-target-btn-target" data-id="{{ target.id }}" form="main-payload">
+                            <span class="btn-spinner"></span>
+                            <span class="btn-text">SELECT THIS TARGET</span>
+                        </button>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+            </table>
+        </div>
+        <h2 class="section-label">Select a Target</h2>
+        <div class="page-sub">
+            <button class="btn btn-filled" type="button" id="submitForm">Generate Attack File</button>
+        </div>
+    </main>
+</div>
+</body>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const mainForm = document.getElementById('main-payload');
+
+        document.querySelectorAll('.select-plugin-btn').forEach(function (btn) {
+            btn.addEventListener('click', function (event) {
+                event.preventDefault(); // stop the immediate submit so we can prep the form first
+
+                const pluginId = btn.getAttribute('data-id');
+
+                // Create (or update, if already present) the hidden plugin_id input
+                let hiddenInput = mainForm.querySelector('input[name="plugin_id"]');
+                if (!hiddenInput) {
+                    hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'plugin_id';
+                    mainForm.appendChild(hiddenInput);
+                }
+                hiddenInput.value = pluginId;
+
+                // Hide every other card, show only this one with a green border
+                document.querySelectorAll('.plugin-card').forEach(function (card) {
+                    if (card.getAttribute('data-plugin-card') === pluginId) {
+                        card.style.display = '';
+                        card.style.border = '2px solid #81c995';
+                        btn.textContent = "PLUGIN SELECTED!";
+                        btn.disabled = 'disable';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('.select-target-btn-target').forEach(function (btn) {
+            btn.addEventListener('click', function (event) {
+                event.preventDefault();
+
+                const targetId = btn.getAttribute('data-id');
+
+                // Create (or update, if already present) the hidden plugin_id input
+                let hiddenInput = mainForm.querySelector('input[name="target_id"]');
+                if (!hiddenInput) {
+                    hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'target_id';
+                    mainForm.appendChild(hiddenInput);
+                }
+                hiddenInput.value = targetId;
+
+                // Hide every other row, show only this one with a green border
+                document.querySelectorAll('.target-row').forEach(function (card) {
+                    if (card.getAttribute('data-target-card') === targetId) {
+                        card.style.display = '';
+                        card.style.border = '2px solid #81c995';
+                        btn.textContent = "TARGET SELECTED!";
+                        btn.disabled = 'disable';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+                var table;
+                table = document.getElementById("target-table");
+                table.style.border = '2px solid #81c995 !important';
+            });
+        });
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+        const submitBtn = document.getElementById('submitForm');
+        const mainForm = document.getElementById('main-payload');
+
+        submitBtn.addEventListener('click', function () {
+            const pluginInput = mainForm.querySelector('input[name="plugin_id"]');
+            const targetInput = mainForm.querySelector('input[name="target_id"]');
+
+            const isValidNumber = (input) => {
+                return input !== null && input.value.trim() !== '' && !isNaN(input.value.trim());
+            };
+
+            if (!isValidNumber(pluginInput)) {
+                alert('Please select a plugin before generating the attack file.');
+                return;
+            }
+
+            if (!isValidNumber(targetInput)) {
+                alert('Please select a target before generating the attack file.');
+                return;
+            }
+
+            mainForm.requestSubmit();
+        });
+    });
+</script>
+</html>

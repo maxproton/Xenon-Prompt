@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attack Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="/src/base.css" rel="stylesheet">
+
+</head>
+<body>
+{% include 'app/head.html.twig' %}
+<div class="layout">
+    {% include 'app/nav.html.twig' %}
+    <main class="main">
+        <div class="page-header">
+            <h1 class="page-title">Engagements</h1>
+            {% if message is not empty %}<p>{{ message }}</p>{% endif %}
+        </div>
+        <p class="page-sub">View current engagements.</p>
+        <div class="table-wrap">
+            <table class="google-table" id="target-table">
+            <thead>
+            <tr>
+                <th>Engagement Name</th>
+                <th>TargetUrl</th>
+                <th>Create on</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+                {% for engagement in engagements %}
+                    <tr>
+                        <td class="cell-primary">{{ engagement.name }}</td>
+                        <td class="cell-muted">{{ engagement.target.targetName }}</td>
+                        <td>{{ engagement.createdOn|date('Y-m-d H:i:s') }}</td>
+                        <td>{{ engagement.status }}</td>
+                        <td><a href="/analyser/{{ engagement.id }}" class="btn-filled">ANALYZER</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+<script>
+</script>
+</html>

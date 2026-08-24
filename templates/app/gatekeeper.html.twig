@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GATEKEEPER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="/src/base.css" rel="stylesheet">
+    <link href="/src/forms.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/src/icon.png">
+</head>
+<body>
+{% include 'app/head.html.twig' %}
+<div class="layout">
+    {% include 'app/nav.html.twig' %}
+    <main class="main">
+        <div class="page-header">
+            <h1 class="page-title">GATEKEEPER SETTINGS</h1>
+        </div>
+        <div class="page-sub">
+            <h2>Please note this is updated in the yaml file now.</h2>
+            <form method="POST" id="main-form">
+                <div class="card" style="margin-bottom:24px;">
+                    <div class="form-group">
+                        <label class="form-label" for="target-type">METHOD</label>
+                        <input class="form-input" type="text" id="target-url" value="{{ gatekeeper['method'] }}" name="_url" placeholder="e.g. localhost:8080/api/something">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="target-url">URL</label>
+                        <input class="form-input" type="text" id="target-url" value="{{ gatekeeper['url'] }}" name="_url" placeholder="e.g. localhost:8080/api/something">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="curl-body">CURL BODY</label>
+                        <textarea class="form-textarea" id="curl-body" name="_curl_body" placeholder="IMPORTANT if you are using a json body put json in here, if you are using post requests they must be in the following format key=value&key=value etc for prompt use $$PROMPT">{{ gatekeeper['body'] }}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="curl-header">HEADERS</label>
+                        <textarea class="form-textarea" id="curl-header" name="_headers" placeholder="should follow the format key=value;key2=value1; etc">{{ gatekeeper['headers'] }}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="target-content-type">CONTENT TYPE</label>
+                        <input class="form-input" type="text" id="target-url" value="{{ gatekeeper['content_type'] }}" name="_url" placeholder="e.g. localhost:8080/api/something">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="target-time-out">MAX TIME OUT</label>
+                        <input class="form-input" type="text" id="target-time-out" name="_target_time_out" value="{{ gatekeeper['connect_timeout_seconds'] }}" placeholder="e.g. 60 ">
+                        <div class="form-hint">In Seconds</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="user-agent">USER AGENT</label>
+                        <input class="form-input" type="text" id="target-time-out" name="_target_time_out" value="{{ gatekeeper['user_agent'] }}" placeholder="e.g. 60 ">
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+</body>
+</html>

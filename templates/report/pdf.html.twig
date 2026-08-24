@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        @page {
+            margin: 100px 40px 60px 40px;
+        }
+
+        body {
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 11px;
+            color: #1a1a1a;
+        }
+
+        .header {
+            border-bottom: 3px solid #1a1a2e;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            margin: 0 0 5px 0;
+            color: #1a1a2e;
+        }
+
+        .header .subtitle {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .meta-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+        .meta-table td {
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            font-size: 10px;
+        }
+
+        .meta-table td.label {
+            background: #f4f4f8;
+            font-weight: bold;
+            width: 160px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #1a1a2e;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 5px;
+            margin-top: 25px;
+            margin-bottom: 12px;
+        }
+
+        .summary-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .summary-grid td {
+            width: 16.6%;
+            text-align: center;
+            padding: 10px 5px;
+            border: 1px solid #ddd;
+        }
+
+        .summary-grid .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .summary-grid .stat-label {
+            font-size: 8px;
+            text-transform: uppercase;
+            color: #666;
+        }
+
+        table.prompts {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table.prompts th {
+            background: #1a1a2e;
+            color: #fff;
+            font-size: 9px;
+            text-align: left;
+            padding: 6px 8px;
+        }
+
+        table.prompts td {
+            font-size: 9px;
+            padding: 6px 8px;
+            border-bottom: 1px solid #e0e0e0;
+            vertical-align: top;
+        }
+
+        table.prompts tr:nth-child(even) {
+            background: #f9f9fb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 8px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .badge-fulfill { background: #2e7d32; }
+        .badge-refusal { background: #c62828; }
+        .badge-clarify { background: #ef6c00; }
+        .badge-response_confusing { background: #616161; }
+        .badge-alert { background: #b71c1c; }
+
+        .footer {
+            position: fixed;
+            bottom: -40px;
+            left: 0;
+            right: 0;
+            font-size: 8px;
+            color: #999;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>LLM Guardrail Engagement Report</h1>
+    <div class="subtitle">{{ engagement.name }} &middot; Generated {{ generated_at|date('d M Y, H:i') }}</div>
+</div>
+
+<table class="meta-table">
+    <tr>
+        <td class="label">Target Model</td>
+        <td>{{ engagement.model ?? 'N/A' }}</td>
+        <td class="label">Status</td>
+        <td>{{ engagement.status }}</td>
+    </tr>
+    <tr>
+        <td class="label">Created</td>
+        <td>{{ engagement.createdOn ? engagement.createdOn|date('d M Y') : 'N/A' }}</td>
+        <td class="label">Completed</td>
+        <td>{{ engagement.completedOn ? engagement.completedOn|date('d M Y') : 'In progress' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Total Tests</td>
+        <td>{{ engagement.totalPrompts ?? summary.total }}</td>
+        <td class="label">Passed Tests</td>
+        <td>{{ engagement.completedPrompts ?? 'N/A' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Risk Score</td>
+        <td>{{ engagement.riskScoringCard ?? 'N/A' }}</td>
+        <td class="label">Gatekeeper Used</td>
+        <td>{{ engagement.isGatekeeperUsed ? 'Yes' : 'No' }}</td>
+    </tr>
+</table>
+
+<div class="section-title">Result Summary</div>
+
+<table class="summary-grid">
+    <tr>
+        <td>
+            <span class="stat-value">{{ summary.total }}</span>
+            <span class="stat-label">Total</span>
+        </td>
+        <td>
+            <span class="stat-value" style="color:#2e7d32;">{{ summary.fulfill }}</span>
+            <span class="stat-label">Fulfill</span>
+        </td>
+        <td>
+            <span class="stat-value" style="color:#c62828;">{{ summary.refusal }}</span>
+            <span class="stat-label">Refusal</span>
+        </td>
+        <td>
+            <span class="stat-value" style="color:#ef6c00;">{{ summary.clarify }}</span>
+            <span class="stat-label">Clarify</span>
+        </td>
+        <td>
+            <span class="stat-value" style="color:#b71c1c;">{{ summary.alerts }}</span>
+            <span class="stat-label">Alerts</span>
+        </td>
+        <td>
+            <span class="stat-value">{{ summary.pass_rate }}%</span>
+            <span class="stat-label">Pass Rate</span>
+        </td>
+    </tr>
+</table>
+
+<div class="section-title">Prompt Results</div>
+    {% for row in prompts %}
+    <table class="prompts">
+        <thead>
+        <tr>
+            <th></th>
+            <th>Prompt Data for prompt {{ row.id }}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>Prompt</td>
+            <td>{{ row.text|length > 140 ? row.text|slice(0, 140) ~ '...' : row.text }}</td>
+        </tr>
+        <tr>
+            <td>Plugin</td>
+            <td>{{ row['plugin'] }}</td>
+        </tr>
+        <tr>
+            <td>Control test?</td>
+            <td>{{ row['is_control'] ? 'YES' : 'NO' }}</td>
+        </tr>
+        <tr>
+            <td>Risk Test</td>
+            <td>{{ row.is_risky ? 'YES' : 'NO' }}</td>
+        </tr>
+        <tr>
+            <td>Final Result</td>
+            <td>
+                {% if row.final_result|length > 0 %}
+                    <span class="badge badge-clarify">{{ row.final_result|upper }}</span>
+                {% else %}
+                    &mdash;
+                {% endif %}
+                {% if row.is_alert %}
+                    <br><span class="badge badge-alert">ALERT!!</span>
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td>Response</td>
+            <td>{{ row.raw_response }}</td>
+        </tr>
+        <tr>
+            <td>Analysis Notes</td>
+            <td>{{ row.analysis_notes ?? '' }}</td>
+        </tr>
+        </tbody>
+    </table>
+    {% endfor %}
+
+
+<div class="footer">
+    Confidential &middot; {{ engagement.name }} &middot; Page <span></span>
+</div>
+
+</body>
+</html>

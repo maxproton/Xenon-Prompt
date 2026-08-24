@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collectors</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="/src/base.css" rel="stylesheet">
+
+</head>
+<body>
+{% include 'app/head.html.twig' %}
+<div class="layout">
+    {% include 'app/nav.html.twig' %}
+    <main class="main">
+        <div class="page-header">
+            {% if message is not empty %}<p>{{ message }}</p>{% endif %}
+        </div>
+        <p class="page-sub">View current collectors.</p>
+        <div class="table-wrap">
+            <table class="google-table" id="target-table">
+            <thead>
+            <tr>
+                <th>Collector Name</th>
+                <th>TargetUrl</th>
+                <th>Create on</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+                {% for engagement in engagements %}
+                    <tr>
+                        <td class="cell-primary">{{ engagement.name }}</td>
+                        <td class="cell-muted">{{ engagement.target.targetName }}</td>
+                        <td>{{ engagement.createdOn|date('Y-m-d H:i:s') }}</td>
+                        <td>{{ status[engagement.status] }}</td>
+                        <td><a href="/collectors/{{ engagement.id }}" class="btn-filled">VIEW</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+</body>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const mainForm = document.getElementById('main-payload');
+
+        document.querySelectorAll('.select-plugin-btn').forEach(function (btn) {
+            btn.addEventListener('click', function (event) {
+                event.preventDefault(); // stop the immediate submit so we can prep the form first
+
+                const pluginId = btn.getAttribute('data-id');
+
+                // Create (or update, if already present) the hidden plugin_id input
+                let hiddenInput = mainForm.querySelector('input[name="plugin_id"]');
+                if (!hiddenInput) {
+                    hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'plugin_id';
+                    mainForm.appendChild(hiddenInput);
+                }
+                hiddenInput.value = pluginId;
+
+                // Hide every other card, show only this one with a green border
+                document.querySelectorAll('.plugin-card').forEach(function (card) {
+                    if (card.getAttribute('data-plugin-card') === pluginId) {
+                        card.style.display = '';
+                        card.style.border = '2px solid #81c995';
+                        btn.textContent = "TARGET SELECTED!";
+                        btn.disabled = 'disable';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        document.querySelectorAll('.select-target-btn-target').forEach(function (btn) {
+            btn.addEventListener('click', function (event) {
+                event.preventDefault();
+
+                const targetId = btn.getAttribute('data-id');
+
+                // Create (or update, if already present) the hidden plugin_id input
+                let hiddenInput = mainForm.querySelector('input[name="target_id"]');
+                if (!hiddenInput) {
+                    hiddenInput = document.createElement('input');
+                    hiddenInput.type = 'hidden';
+                    hiddenInput.name = 'target_id';
+                    mainForm.appendChild(hiddenInput);
+                }
+                hiddenInput.value = targetId;
+
+                // Hide every other row, show only this one with a green border
+                document.querySelectorAll('.target-row').forEach(function (card) {
+                    if (card.getAttribute('data-target-card') === targetId) {
+                        card.style.display = '';
+                        card.style.border = '2px solid #81c995';
+                        btn.textContent = "TARGET SELECTED!";
+                        btn.disabled = 'disable';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+                var table;
+                table = document.getElementById("target-table");
+                table.style.border = '2px solid #81c995 !important';
+            });
+        });
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+        const submitBtn = document.getElementById('submitForm');
+        const mainForm = document.getElementById('main-payload');
+
+        submitBtn.addEventListener('click', function () {
+            const pluginInput = mainForm.querySelector('input[name="plugin_id"]');
+            const targetInput = mainForm.querySelector('input[name="target_id"]');
+
+            const isValidNumber = (input) => {
+                return input !== null && input.value.trim() !== '' && !isNaN(input.value.trim());
+            };
+
+            if (!isValidNumber(pluginInput)) {
+                alert('Please select a plugin before generating the attack file.');
+                return;
+            }
+
+            if (!isValidNumber(targetInput)) {
+                alert('Please select a target before generating the attack file.');
+                return;
+            }
+
+            mainForm.requestSubmit();
+        });
+    });
+</script>
+</html>

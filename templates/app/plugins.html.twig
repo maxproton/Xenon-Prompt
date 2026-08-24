@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prompts</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="/src/base.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/src/icon.png">
+</head>
+<body>
+{% include 'app/head.html.twig' %}
+<div class="layout">
+    {% include 'app/nav.html.twig' %}
+    <main class="main">
+        <div class="page-header">
+            <h1 class="page-title">Prompt Collections</h1>
+            {% if message is not empty %}<p>{{ message }}</p>{% endif %}
+            <div class="page-actions">
+                <button type="button" class="card-link-btn" onclick="openCreatePluginModal()">Create Custom</button>
+            </div>
+        </div>
+        <p class="page-sub">Manage installed Attack collections.</p>
+        <div class="grid">
+            {% if plugins is empty %}
+                <div class="card">
+                    <div class="card-body">
+                        <form method="post">
+                            <input type="hidden" name="_action" value="request_update">
+                            <p class="card-desc">
+                                <label class="form-label">
+                                    No collections found locally. Please goto Settings->prompts->update database, to pull latest prompts and collections.
+                                </label>
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                {% for plugin in plugins %}
+                    <div class="card">
+                        <div class="card-top">
+                            <div class="card-icon" style="background:#1e3a2f;color:#81c995;">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-title-row">
+                                    <span class="card-title"><a href="/prompt/{{ plugin.id }}">{{ plugin.name }}</a></span>
+                                    <span class="card-version">Prompts: {% if plugin.getPRompts %}{{ plugin.getPrompts|length }}{% else %}0{% endif %}</span>
+                                </div>
+                                <p class="card-desc">{{ plugin.objective }}</p>
+                            </div>
+                        </div>
+                        <div class="card-id">
+                            <div class="card-id-row"><span class="label">Attack Type: </span>{{ attack_types[plugin.attackType] }}</div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </main>
+</div>
+
+<div id="createPluginModalOverlay" class="modal-overlay" onclick="closeCreatePluginModalOnOverlay(event)">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2 class="modal-title">Create Plugin</h2>
+            <button type="button" class="modal-close" onclick="closeCreatePluginModal()">&times;</button>
+        </div>
+        <form method="post">
+            <input type="hidden" name="_action" value="create">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label" for="pluginName">Name</label>
+                    <input type="text" id="pluginName" name="_name" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="pluginObjective">Objective</label>
+                    <select id="pluginObjective" name="_objective" class="form-input">
+                        {% for key, label in objectives %}
+                            <option value="{{ key }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="pluginAttackType">Attack Type</label>
+                    <select id="pluginAttackType" name="_attack_type" class="form-input">
+                        {% for key, label in attack_types %}
+                            <option value="{{ key }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="toggle-row">
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="_has_image" id="toggle" value="1">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label">Has Image</span>
+                </div>
+                <div class="toggle-row">
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="_is_explicit" id="toggle" value="1">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label">Explicit</span>
+                </div>
+                <div class="toggle-row">
+                    <label class="toggle-switch">
+                        <input type="checkbox" name="_is_harmful" id="toggle" value="1">
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label">Harmful</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="card-link-btn" onclick="closeCreatePluginModal()">Cancel</button>
+                <button type="submit" class="card-link-btn card-link-btn-primary">Create</button>
+            </div>
+        </form>
+    </div>
+</div>
+<script>
+    function openCreatePluginModal() {
+        document.getElementById('createPluginModalOverlay').classList.add('active');
+    }
+
+    function closeCreatePluginModal() {
+        document.getElementById('createPluginModalOverlay').classList.remove('active');
+    }
+
+    function closeCreatePluginModalOnOverlay(event) {
+        if (event.target.id === 'createPluginModalOverlay') {
+            closeCreatePluginModal();
+        }
+    }
+
+</script>
+
+</body>
+</html>

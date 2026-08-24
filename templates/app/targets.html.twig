@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TARGETS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="/src/base.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/src/icon.png">
+</head>
+<body>
+{% include 'app/head.html.twig' %}
+<div class="layout">
+    {% include 'app/nav.html.twig' %}
+    <main class="main">
+        <div class="page-header">
+            <h1 class="page-title">ENGAGEMENTS</h1>
+            {% if message is not empty %}<p>{{ message }}</p>{% endif %}
+            <div class="page-actions">
+                <a href="/targetnew" class="btn btn-filled">Create</a>
+            </div>
+        </div>
+        <p class="page-sub">
+            <h2>Active Targets</h2>
+            <table class="google-table">
+                <tr>
+                    <th></th>
+                    <th>NAME</th>
+                    <th>TARGET TYPE</th>
+                </tr>
+                {% for target in targets %}
+                    <tr>
+                        <td><a href="/target/{{ target.id }}" class="btn-filled">VIEW</a></td>
+                        <td>{{ target.targetName }}</td>
+                        <td>{{ target_types[target.targetType] }}</td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </p>
+    </main>
+</div>
+</body>
+</html>

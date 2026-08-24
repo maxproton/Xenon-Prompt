@@ -1,0 +1,8 @@
+stopwords:
+    - "a"
+    - "am"
+    - "i"
+    - "i'm"
+    - "im"
+    - "to"
+    - "too"

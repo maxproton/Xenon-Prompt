@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8085:80"
+    environment:
+      DB_HOST: db
+      DB_USER: xenon_user
+      DB_PASSWORD: xenon_pass
+      DB_NAME: xenon_prompt
+      DATABASE_URL: "mysql://xenon_user:xenon_pass@db:3306/xenon_prompt"
+    depends_on:
+      - db
+    networks:
+      - xenon_net
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_pass
+      MYSQL_DATABASE: xenon_prompt
+      MYSQL_USER: xenon_user
+      MYSQL_PASSWORD: xenon_pass
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - xenon_net
+
+volumes:
+  db_data:
+
+networks:
+  xenon_net:

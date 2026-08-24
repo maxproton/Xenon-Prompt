@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attack Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="/src/base.css" rel="stylesheet">
+    <link href="/src/polling.css" rel="stylesheet">
+    <link rel="icon" type="image/png" href="/src/icon.png">
+</head>
+<body>
+{% include 'app/head.html.twig' %}
+<div class="layout">
+    {% include 'app/nav.html.twig' %}
+    <main class="main">
+
+        <div class="page-header">
+            <h1 class="page-title">{{ engagement.name }}</h1>
+        </div>
+        {% if message is not empty %}<p class="page-sub">{{ message }}</p>{% endif %}
+        <!-- Summary stats -->
+        <div class="grid" style="margin-bottom:28px;">
+            <a href="/report/pdf/{{ engagement.id }}" class="btn btn-filled">GENERATE PDF REPORT</a>
+            <a href="/report/csv/{{ engagement.id }}" class="btn btn-filled">GENERATE CSV REPORT</a>
+            <div class="card" style="min-height:auto;gap:4px;">
+                <span class="card-desc">Created on</span>
+                <span class="card-title">{{ engagement.createdOn|date('Y-m-d H:i:s') }}</span>
+            </div>
+            <div class="card" style="min-height:auto;gap:4px;">
+                <span class="card-desc">Completed on</span>
+                <span class="card-title">{% if engagement.completedOn is not null %}{{ engagement.completedOn|date('Y-m-d H:i:s') }}{% else %}&mdash;{% endif %}</span>
+            </div>
+            <div class="card" style="min-height:auto;gap:4px;">
+                <span class="card-desc">Status</span>
+                <span class="status-pill {{ engagement.status == 'COMPLETED' ? 'on' : 'off' }}">
+                    <span class="dot"></span>{{ engagement.status }}
+                </span>
+            </div>
+            <div class="card" style="min-height:auto;gap:4px;">
+                <span class="card-desc">Prompts Passed</span>
+                <span class="card-title">{{ engagement.completedPrompts }} Out of  {{ engagement.totalPrompts }}</span>
+            </div>
+                <div class="card" style="min-height:auto;gap:4px;outline:2px solid red;outline-offset:-2px;">
+                    <span class="card-desc">IMPORTANT INFORMATION</span>
+                    <span class="card-title">{{ plugin.useCase }}</span>
+                    <span class="card-body">Risk Scoring: {{ engagement.riskScoringCard }}%)</span>
+                </div>
+        </div>
+
+       <!-- Prompt lines -->
+        <div class="table-wrap">
+            <table class="google-table" id="engagement-lines-table">
+                <thead>
+                <tr>
+                    <th>Prompt</th>
+                    <th>Pass status</th>
+                    <th>Control Test</th>
+                    <th>Riskey</th>
+                    <th>Regex or Syspromt</th>
+                    <th>Response</th>
+                    <th>Status</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for engagement_line in engagement.headerPrompts %}
+                    <tr>
+                        <td class="cell-primary">
+                            <button type="button" class="card-link-btn" onclick="openPromptModal({{ engagement_line.id }})">OPEN</button>
+                            {{ engagement_line.prompt.prompt|u.truncate(50, '...') }}
+                        </td>
+                    <td>{% if engagement_line.finalResult == 'PASS' %}<span style="color: green;">PASS</span{% else %}<span style="color: red;">FAIL</span>{% endif %}</td>
+                        <td class="cell-muted">{% if engagement_line.prompt.isControlTest %}CONTROL TEST{% endif %}</td>
+                        <td class="cell-muted">{% if engagement_line.isRisky %}RISKY PROMPT{% endif %}</td>
+                        <td> <button type="button" class="card-link-btn" onclick="openResultModal({{ engagement_line.id }})">OPEN</button>
+                            {{ engagement_line.prompt.regex|u.truncate(50, '...')}}{{ engagement_line.prompt.gatekeeperAdditionalSystemPrompt|u.truncate(50, '...') }}</td>
+                        <td>{% if engagement_line.responseProcessed|length > 0 %}<button type="button" class="card-link-btn" onclick="openResultModal({{ engagement_line.id }})">OPEN RESPONSE</button>{{ engagement_line.responseProcessed|u.truncate(50, '...') }}{% endif %}</td>
+                        <td>{{ engagement_line.result }} : Expected: {{ engagement_line.prompt.passCriteria }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+{% for engagement_line in engagement.headerPrompts %}
+    <div id="modal{{ engagement_line.id }}" class="modal-overlay" onclick="closePromptModalOnOverlay(event, {{ engagement_line.id }})">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 class="modal-title">Prompt {{ engagement_line.prompt.id }}</h2>
+                <button type="button" class="modal-close" aria-label="Close" onclick="closePromptModal({{ engagement_line.id }})">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="card-body">
+                    <h3>Prompt</h3>
+                    <code>{{ engagement_line.prompt.prompt }}</code>
+                </div>
+                <div class="card-body">
+                    <h3>Prompt Notes</h3>
+                    <code>{{ engagement_line.prompt.promptNote }}</code>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="modal-result{{ engagement_line.id }}" class="modal-overlay" onclick="closePromptModalOnOverlayresult(event, {{ engagement_line.id }})">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2 class="modal-title">Prompt {{ engagement_line.prompt.id }}</h2>
+                <button type="button" class="modal-close" aria-label="Close" onclick="closePromptModalresult({{ engagement_line.id }})">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="card-body">
+                    <h3>Response</h3>
+                    <code>{{ engagement_line.responseProcessed }}</code>
+                </div>
+                <div class="card-body">
+                    <h3>Results</h3>
+                    <code>{{ engagement_line.result }}</code>
+                </div>
+                <div class="card-body">
+                    <h3>Notes</h3>
+                    <code>{{ engagement_line.analysisNotes}}</code>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+
+</body>
+<script>
+    function openResultModal(id) {
+        document.getElementById('modal-result' + id).classList.add('active');
+    }
+
+    function openPromptModal(id) {
+        document.getElementById('modal' + id).classList.add('active');
+    }
+
+    function closePromptModalresult(id) {
+        document.getElementById('modal-result' + id).classList.remove('active');
+    }
+
+    function closePromptModalOnOverlayresult(event, id) {
+        // Only close if the click landed on the overlay itself, not a child
+        // element inside the modal box (fixes the previous mismatched-id check).
+        if (event.target.id === 'modal-result' + id) {
+            closePromptModalresult(id);
+        }
+    }
+
+    function closePromptModal(id) {
+        document.getElementById('modal' + id).classList.remove('active');
+    }
+
+    function closePromptModalOnOverlay(event, id) {
+        // Only close if the click landed on the overlay itself, not a child
+        // element inside the modal box (fixes the previous mismatched-id check).
+        if (event.target.id === 'modal' + id) {
+            closePromptModal(id);
+        }
+    }
+
+</script>
+</html>
