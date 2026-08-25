@@ -106,7 +106,7 @@ class AnalyserService
             $counter++;
         }
 
-        $engagement->setStatus('NEW');
+        $engagement->setStatus('READY');
         $this->database->persist($engagement);$this->database->flush();
 
         return $counter . ' prompts cleared and Target sent back to Attacker ready for deployment.';

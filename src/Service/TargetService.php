@@ -254,11 +254,6 @@ class TargetService
             return 'Invalid target type specified.';
         }
 
-        $rowCheck = $this->database->getRepository(Target::class)->findOneBy(['target_name' => $request->request->get('_name')]);
-
-        if (!empty($rowCheck)) {
-            return 'Already a target with that name';
-        }
         $row = $this->database->getRepository(Target::class)->find($request->request->get('_id'));
 
         if (empty($row)) {
@@ -322,7 +317,7 @@ class TargetService
         $this->database->persist($row);
         $this->database->flush();
 
-        return 'Record Updted';
+        return 'Record Updated';
     }
 
     public function deleteTarget(Request $request): string
@@ -370,7 +365,7 @@ class TargetService
                 ->setIsWordwise($prompt->getAssessmentType() == 'WORDWISE')
                 ->setIsRegex($prompt->getAssessmentType() == 'REGEX')
                 ->setIsRisky($prompt->isRisky())
-                ->setStatus('NEW');
+                ->setStatus('READY');
             $this->database->persist($row);
         }
 

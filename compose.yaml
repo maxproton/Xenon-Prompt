@@ -6,6 +6,8 @@ services:
     ports:
       - "8085:80"
     environment:
+      APP_ENV: prod
+      APP_SECRET: "197594d84723f33f98482fc16d67865b"
       DB_HOST: db
       DB_USER: xenon_user
       DB_PASSWORD: xenon_pass
