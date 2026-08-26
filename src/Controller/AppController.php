@@ -174,7 +174,6 @@ final class AppController extends AbstractController
     #[Route('/collectors', name: 'app_engagements')]
     public function engagements(): Response
     {
-
         $message = '';
         return $this->render('app/engagements.html.twig', [
             'message' => $message,
@@ -187,9 +186,13 @@ final class AppController extends AbstractController
     public function engagement(int $id, Request $request): Response
     {
         $message = '';
-        if ($request->request->get('_action')
-            && $request->request->get('_action') == 'start') {
-            $message = $this->engagementService->initaliseAttack($request->request->get('_id'));
+        if ($request->request->get('_action')) {
+            if ($request->request->get('_action') == 'start') {
+                $message = $this->engagementService->initaliseAttack($request->request->get('_id'));
+            }
+            if ($request->request->get('_action') == 'complete') {
+                $message = $this->engagementService->completeAttack($request->request->get('_id'));
+            }
         }
 
         return $this->render('app/engagement.html.twig', [

@@ -108,6 +108,29 @@ class EngagementService
         return $return;
     }
 
+    public function completeAttack(int $id): string
+    {
+        $header = $this->database->getRepository(EngagementHeader::class)->find($id);
+
+        if (empty($header)) {
+            return 'Error unknown attack ID';
+        }
+
+        $header->setStatus('COLLECTED');
+        $this->database->persist($header);
+        $this->database->flush();
+
+        $row = (new HeaderLog())
+            ->setEngagementHeader($header)
+            ->setCreateOn(new \DateTimeImmutable())
+            ->setIsCritical(false)
+            ->setEntry('Marked the Collector as collected manually.');
+        $this->database->persist($row);
+        $this->database->flush();
+
+        return 'Collector manually marked as collected.';
+    }
+
     public function initaliseAttack(int $id): string
     {
         $header = $this->database->getRepository(EngagementHeader::class)->find($id);

@@ -37,6 +37,9 @@
             <div class="page-actions">
                 <button class="btn btn-filled" type="button" id="submitForm">Start Collector</button>
             </div>
+            <div class="page-actions">
+                <button class="btn btn-filled" type="button" id="submitFormManual">Mark Collector as collected</button>
+            </div>
         </div>
         {% if message is not empty %}<p class="page-sub">{{ message }}</p>{% endif %}
 
@@ -44,7 +47,10 @@
             <input type="hidden" name="_action" value="start">
             <input type="hidden" name="_id" value="{{ engagement.id }}">
         </form>
-
+        <form id="submit-manual" method="post">
+            <input type="hidden" name="_action" value="complete">
+            <input type="hidden" name="_id" value="{{ engagement.id }}">
+        </form>
         <!-- Summary stats -->
         <div class="grid" style="margin-bottom:28px;">
             <div class="card" style="min-height:auto;gap:4px;">
@@ -219,6 +225,18 @@
             }
         });
     });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const submitBtn = document.getElementById('submitFormManual');
+        const mainForm = document.getElementById('submit-manual');
+
+        submitBtn.addEventListener('click', function () {
+            if (confirm('Are you sure you wish to this collector as collected?')) {
+                mainForm.requestSubmit();
+            }
+        });
+    });
+
 
     // Live log polling
     (function () {
