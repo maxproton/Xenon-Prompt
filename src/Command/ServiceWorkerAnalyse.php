@@ -47,7 +47,7 @@ class ServiceWorkerAnalyse extends Command
         $io = new SymfonyStyle($input, $output);
         if ($verbose) { $output->writeln('Analyser started');}
 
-        $headers = $this->database->getRepository(EngagementHeader::class)->findBy(['status' => 'ANALYSE']);
+        $headers = $this->database->getRepository(EngagementHeader::class)->findBy(['status' => 'COLLECTED']);
 
         foreach ($headers as $header) {
             $header->setStatus('ANALYSING');
